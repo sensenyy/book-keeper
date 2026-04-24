@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}书库 · 墨屿{% endblock %}
+
+{% block content %}
+<div class="grid-2cols">
+    <!-- 左侧：添加新书 + 搜索 -->
+    <div>
+        <div class="card">
+            <h3 style="font-weight: 500; margin-bottom: 1rem;"><i class="fas fa-plus-circle"></i> 添新卷</h3>
+            <form action="/books/" method="post">
+                <div style="margin-bottom: 1rem;">
+                    <input type="text" name="title" placeholder="书名 *" required style="width: 100%;">
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <input type="text" name="author" placeholder="作者 *" required style="width: 100%;">
+                </div>
+                <div style="margin-bottom: 1.5rem;">
+                    <select name="status" style="width: 100%;">
+                        <option value="available">在架</option>
+                        <option value="borrowed">借出</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;"><i class="fas fa-save"></i> 录入书架</button>
+            </form>
+        </div>
+
+        <div class="card" style="margin-top: 1.5rem;">
+            <h3 style="font-weight: 500; margin-bottom: 1rem;"><i class="fas fa-search"></i> 寻书</h3>
+            <form action="/" method="get">
+                <div style="margin-bottom: 1rem;">
+                    <input type="text" name="title" placeholder="按书名搜索" value="{{ search_title or '' }}" style="width: 100%;">
+                </div>
+                <button type="submit" class="btn" style="width: 100%;"><i class="fas fa-filter"></i> 筛选</button>
+            </form>
+            {% if search_title %}
+            <div style="margin-top: 0.8rem;">
+                <a href="/" style="color:#9b7b5c; text-decoration: none; font-size: 0.8rem;"><i class="fas fa-times"></i> 清除筛选</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 右侧：图书列表 -->
+    <div class="card">
+        <h3 style="font-weight: 500; margin-bottom: 1.2rem;"><i class="fas fa-list-ul"></i> 藏书阁</h3>
+        {% if books %}
+        <table class="book-table">
+            <thead>
+                <tr><th>书名</th><th>作者</th><th>状态</th><th style="text-align: center;">操作</th></tr>
+            </thead>
+            <tbody>
+                {% for book in books %}
+                <tr>
+                    <td><strong>{{ book.title }}</strong></td>
+                    <td>{{ book.author }}</td>
+                    <td>
+                        {% if book.status == 'available' %}
+                        <span class="badge badge-available"><i class="fas fa-check-circle"></i> 在架</span>
+                        {% else %}
+                        <span class="badge badge-borrowed"><i class="fas fa-hourglass-half"></i> 借出</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center; white-space: nowrap;">
+                        <a href="/books/{{ book.id }}/edit" class="btn btn-sm" style="background: #e7dfd5; margin-right: 8px;"><i class="fas fa-edit"></i> 编</a>
+                        <form action="/books/{{ book.id }}/delete" method="post" style="display: inline-block;" onsubmit="return confirm('确定要移除此书吗？');">
+                            <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash-alt"></i> 删</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div style="text-align: center; padding: 2rem; color: #8d8276;">
+            <i class="fas fa-book-open" style="font-size: 2rem; opacity: 0.5;"></i>
+            <p>书阁空空，添一本吧</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
